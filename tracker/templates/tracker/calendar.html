@@ -1,0 +1,196 @@
+{% extends 'tracker/base.html' %}
+{% block content %}
+
+<!-- Back button aligned right with spacing -->
+<div style="text-align: right; margin-bottom: 10px;">
+  <a href="{% url 'home' %}" class="back-button">🔙 Back to home</a>
+</div>
+
+<style>
+/* Styling for the back button */
+.back-button {
+    background-color: #6c757d;
+    color: white;
+    padding: 8px 16px;
+    text-decoration: none;
+    border-radius: 6px;
+    font-size: 14px;
+    transition: background-color 0.3s ease;
+}
+.back-button:hover {
+    background-color: #495057;
+}
+
+/* Flex container for calendar and entries side by side */
+.calendar-flex {
+  display: flex;
+  gap: 30px;
+  justify-content: center;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+/* If a date is selected, align items to start to allow two-column layout */
+.calendar-flex.two-column {
+  justify-content: flex-start;
+}
+
+/* Calendar section takes flexible width but not less than 400px */
+.calendar-section {
+  flex: 1;
+  min-width: 400px;
+}
+
+/* Entry section styling with background, padding, border-radius and subtle shadow */
+.entry-section {
+  flex: 1;
+  min-width: 350px;
+  background-color: #f9f9f9;
+  padding: 15px;
+  border-radius: 10px;
+  box-shadow: 0 0 5px rgba(0,0,0,0.1);
+}
+
+/* Calendar navigation layout */
+.calendar-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 15px;
+}
+.calendar-nav h2 {
+  flex-grow: 1;
+  text-align: center;
+}
+
+/* Calendar table style */
+.calendar-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.calendar-table th {
+  background: #f0f0f0;
+  padding: 10px 0;
+  font-weight: bold;
+}
+.calendar-table td {
+  height: 80px;
+  text-align: center;
+  vertical-align: top;
+  border: 1px solid #ccc;
+  padding: 5px;
+}
+
+/* Make each date link fill its cell with padding and rounded corners */
+.calendar-table a {
+  display: inline-block;
+  width: 100%;
+  height: 100%;
+  padding: 10px 0;
+  text-decoration: none;
+  color: #333;
+  border-radius: 8px;
+  transition: background-color 0.3s;
+}
+.calendar-table a:hover {
+  background-color: #e8f0ff;
+}
+
+/* Style for the currently selected date */
+.selected-day {
+  background-color: #2d88ff;
+  color: white !important;
+  font-weight: bold;
+  border-radius: 8px;
+  box-shadow: 0 0 8px rgba(45, 136, 255, 0.7);
+  transition: transform 0.2s ease;
+  transform: scale(1.05);
+}
+</style>
+
+<!-- Main container for calendar and entries -->
+<div class="calendar-container">
+  <div class="calendar-flex {% if selected_date %}two-column{% endif %}">
+
+    <!-- Calendar section with navigation and dates -->
+    <div class="calendar-section">
+      <div class="calendar-nav">
+        <!-- Links to previous year and previous month -->
+        <a href="{% url 'calendar_view' year=prev_year month=month %}">← Previous Year</a>
+        <a href="{% url 'calendar_view' year=prev_year month=prev_month %}">← Previous Month</a>
+        <!-- Current month and year heading -->
+        <h2>📅 {{ month_name }} {{ year }}</h2>
+        <!-- Links to next month and next year -->
+        <a href="{% url 'calendar_view' year=next_year month=next_month %}">Next Month →</a>
+        <a href="{% url 'calendar_view' year=next_year month=month %}">Next Year →</a>
+      </div>
+
+      <table class="calendar-table">
+        <tr>
+          <!-- Weekday headers -->
+          <th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th>
+          <th>Fri</th><th>Sat</th><th>Sun</th>
+        </tr>
+        {% for week in month_days %}
+        <tr>
+          {% for day in week %}
+            {% if day == 0 %}
+              <!-- Empty cell for days outside current month -->
+              <td></td>
+            {% else %}
+              {% with day_str=day|stringformat:"02d" month_str=month|stringformat:"02d" year_str=year|stringformat:"04d" %}
+                {% with date_str=year_str|add:"-"|add:month_str|add:"-"|add:day_str %}
+                  <td>
+                    <!-- Link each day to calendar view filtered by that date -->
+                    <a href="{% url 'calendar_view' year=year month=month %}?date={{ date_str }}"
+                      class="{% if selected_date|stringformat:"s" == date_str %}selected-day{% endif %}">
+                      {{ day }}
+                    </a>
+                  </td>
+                {% endwith %}
+              {% endwith %}
+            {% endif %}
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </table>
+    </div>
+
+    <!-- Section displaying tasks and journal entries for the selected date -->
+    {% if selected_date %}
+    <div class="entry-section">
+      <h3>📅 Entries for {{ selected_date }}</h3>
+
+      <h4>✅ Tasks</h4>
+      {% if tasks %}
+        <ul>
+          <!-- List all tasks, marking completed tasks -->
+          {% for task in tasks %}
+            <li>{{ task.title }} {% if task.completed %}(✔ Done){% endif %}</li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <!-- Message if no tasks for the selected day -->
+        <p>No tasks for this day.</p>
+      {% endif %}
+
+      <h4>📝 Journal Entries</h4>
+      {% if journal_entries %}
+        <ul>
+          <!-- List all journal entries with preserved line breaks -->
+          {% for entry in journal_entries %}
+            <li>{{ entry.content|linebreaksbr }}</li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <!-- Message if no journal entries for the selected day -->
+        <p>No journal entries for this day.</p>
+      {% endif %}
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+
+{% endblock %}

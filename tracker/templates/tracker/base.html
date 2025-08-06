@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Daily</title>
+</head>
+<body>
+    {% if user.is_authenticated %}
+        <!-- Display greeting with username and logout link if user is logged in -->
+        <p>👋 Hello {{ user.username }} | <a href="{% url 'logout' %}">Logout</a></p>
+    {% else %}
+        <!-- Display login and signup links if user is not authenticated -->
+        <p><a href="{% url 'login' %}">Login</a> | <a href="{% url 'signup' %}">Sign Up</a></p>
+    {% endif %}
+
+    <hr>
+    <!-- Placeholder block for page-specific content to be inserted -->
+    {% block content %}{% endblock %}
+</body>
+</html>

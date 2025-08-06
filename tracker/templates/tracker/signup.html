@@ -1,0 +1,90 @@
+{% extends 'tracker/base.html' %}  <!-- Inherit layout and styles from base.html -->
+
+{% block content %}
+<!-- Internal CSS to style the sign-up page -->
+<style>
+  /* Main container to center the form and apply styling */
+  .signup-container {
+    max-width: 420px;
+    margin: 60px auto;
+    padding: 30px;
+    background-color: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    font-family: 'Segoe UI', sans-serif;
+  }
+
+  /* Heading style */
+  .signup-container h2 {
+    text-align: center;
+    margin-bottom: 25px;
+    color: #2e7d32;  /* A deep green color for emphasis */
+  }
+
+  /* Each form paragraph (field) */
+  .signup-container form p {
+    margin-bottom: 15px;
+  }
+
+  /* Input field styling */
+  .signup-container input {
+    width: 100%;
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    box-sizing: border-box;
+  }
+
+  /* Submit button style */
+  .signup-container button[type="submit"] {
+    width: 100%;
+    padding: 10px;
+    background-color: #2e7d32;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+
+  /* Hover effect for button */
+  .signup-container button[type="submit"]:hover {
+    background-color: #1b5e20;
+  }
+
+  /* Link container under the form */
+  .login-link {
+    text-align: center;
+    margin-top: 15px;
+    font-size: 14px;
+  }
+
+  /* Login link styling */
+  .login-link a {
+    color: #2e7d32;
+    text-decoration: none;
+  }
+
+  .login-link a:hover {
+    text-decoration: underline;
+  }
+</style>
+
+<!-- Signup form content -->
+<div class="signup-container">
+  <h2>Sign Up</h2>
+
+  <!-- Form for user registration -->
+  <form method="post">
+    {% csrf_token %}    <!-- CSRF protection token for security -->
+    {{ form.as_p }}     <!-- Render all fields from Django's UserCreationForm as <p> tags -->
+    <button type="submit">Register</button>  <!-- Button to submit form and register -->
+  </form>
+
+  <!-- Optional: Link to go to login if user already has an account -->
+  <div class="login-link">
+    Already have an account? <a href="{% url 'login' %}">Login</a>
+  </div>
+</div>
+{% endblock %}

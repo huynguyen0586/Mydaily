@@ -1,0 +1,90 @@
+{% extends 'tracker/base.html' %}  <!-- Inherit layout and structure from base.html -->
+
+{% block content %}
+<style>
+  /* Center the login box with a max width and padding */
+  .login-container {
+    max-width: 400px;
+    margin: 60px auto;
+    padding: 30px;
+    background-color: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    font-family: 'Segoe UI', sans-serif;
+  }
+
+  /* Header inside the login box */
+  .login-container h2 {
+    text-align: center;
+    margin-bottom: 25px;
+    color: #1565c0;
+  }
+
+  /* Style each paragraph in the form (each field) */
+  .login-container form p {
+    margin-bottom: 15px;
+  }
+
+  /* Style input fields */
+  .login-container input {
+    width: 100%;
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    box-sizing: border-box;  /* Ensures padding is included in width */
+  }
+
+  /* Style the submit button */
+  .login-container button[type="submit"] {
+    width: 100%;
+    padding: 10px;
+    background-color: #1565c0;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+
+  /* Change color when hovering over the button */
+  .login-container button[type="submit"]:hover {
+    background-color: #0d47a1;
+  }
+
+  /* Container for the sign-up link below the form */
+  .signup-link {
+    text-align: center;
+    margin-top: 15px;
+    font-size: 14px;
+  }
+
+  /* Style the actual sign-up link */
+  .signup-link a {
+    color: #1565c0;
+    text-decoration: none;
+  }
+
+  /* Add underline on hover for better UX */
+  .signup-link a:hover {
+    text-decoration: underline;
+  }
+</style>
+
+<!-- Main login form container -->
+<div class="login-container">
+  <h2>Login</h2>
+
+  <!-- Django form to handle user login -->
+  <form method="post">
+    {% csrf_token %}  <!-- Protect against CSRF attacks -->
+    {{ form.as_p }}   <!-- Render Django's login form (username & password) inside <p> tags -->
+    <button type="submit">Login</button>  <!-- Submit button -->
+  </form>
+
+  <!-- Extra navigation: link to sign up page -->
+  <div class="signup-link">
+    Don’t have an account? <a href="{% url 'signup' %}">Sign up</a>
+  </div>
+</div>
+{% endblock %}
